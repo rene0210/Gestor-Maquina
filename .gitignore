@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+
+# Artefatos de build (electron-builder)
+dist/
+release/
+
+# Logs e caches
+*.log
+npm-debug.log*
+.cache/
+
+# Editor / SO
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

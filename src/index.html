@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>Gerenciador de Máquinas</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="../assets/icon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="../assets/icon.ico" type="image/x-icon">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🖥️</div>
+        <div class="brand-text">Gerenciador<br><span class="brand-sub">de Máquinas</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="navDashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" id="navMaquinas">
+          <span class="nav-icon">🖥️</span>
+          <span class="nav-label">Máquinas</span>
+        </button>
+        <button class="nav-item" id="navIntegracao">
+          <span class="nav-icon">🔗</span>
+          <span class="nav-label">Integrações</span>
+        </button>
+        <button class="nav-item" id="navLgpd">
+          <span class="nav-icon">🔒</span>
+          <span class="nav-label">LGPD / Privacidade</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" id="navSair">
+          <span class="nav-icon">🚪</span>
+          <span class="nav-label">Sair</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-version">v1.0.0</div>
+        <div class="sidebar-status">Local</div>
+      </div>
+    </aside>
+
+    <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-left">
+          <button id="btnMenu" class="btn-menu" title="Abrir menu" aria-label="Abrir menu">☰</button>
+          <div class="header-titles">
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="pageSubtitle">Gráfico de status e notificações das integrações</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="user-badge">
+            <span class="user-dot"></span>
+            <span class="user-name">Administrador</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="pages">
+
+        <!-- ==================== PÁGINA: DASHBOARD ==================== -->
+        <section class="page active" id="page-dashboard">
+          <div class="dash-grid">
+
+            <!-- Apenas o gráfico de status -->
+            <div class="dash-chart">
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>📊 Status das Máquinas</h3>
+                  <p class="chart-subtitle">Clique em um item da legenda para ver a lista correspondente</p>
+                </div>
+                <div class="chart-wrapper">
+                  <svg id="chartStatus" width="100%" height="200"></svg>
+                  <div class="chart-legend">
+                    <div class="legend-item legend-click" data-status="online" title="Ver máquinas online">
+                      <span class="legend-dot online"></span>
+                      <span class="legend-label">Online <span id="chartOnlineCount">0</span></span>
+                    </div>
+                    <div class="legend-item legend-click" data-status="offline" title="Ver máquinas offline">
+                      <span class="legend-dot offline"></span>
+                      <span class="legend-label">Offline <span id="chartOfflineCount">0</span></span>
+                    </div>
+                    <div class="legend-item legend-click" data-status="unknown" title="Ver máquinas não verificadas">
+                      <span class="legend-dot checking"></span>
+                      <span class="legend-label">Não verificado <span id="chartCheckingCount">0</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notificações das integrações -->
+            <aside class="notif-panel">
+              <div class="notif-header">
+                <h3>🔔 Notificações das integrações</h3>
+                <button id="btnLimparNotif" class="btn-link" type="button">Limpar</button>
+              </div>
+              <div id="listaNotificacoes" class="notif-list"></div>
+            </aside>
+
+          </div>
+        </section>
+
+        <!-- ==================== PÁGINA: MÁQUINAS ==================== -->
+        <section class="page" id="page-maquinas">
+
+          <!-- Métricas (atalhos clicáveis para o filtro de status) -->
+          <div class="metrics-grid">
+            <div class="metric-card metric-total click-metric" data-status="todas" role="button" tabindex="0" title="Ver todas as máquinas">
+              <div class="metric-icon">🖥️</div>
+              <div>
+                <div class="metric-value" id="metTotal">0</div>
+                <div class="metric-label">Total de Máquinas</div>
+              </div>
+            </div>
+            <div class="metric-card metric-online click-metric" data-status="online" role="button" tabindex="0" title="Ver máquinas online">
+              <div class="metric-icon">🟢</div>
+              <div>
+                <div class="metric-value" id="metOnline">0</div>
+                <div class="metric-label">Online</div>
+              </div>
+            </div>
+            <div class="metric-card metric-offline click-metric" data-status="offline" role="button" tabindex="0" title="Ver máquinas offline">
+              <div class="metric-icon">🔴</div>
+              <div>
+                <div class="metric-value" id="metOffline">0</div>
+                <div class="metric-label">Offline</div>
+              </div>
+            </div>
+            <div class="metric-card metric-setores click-metric" data-status="todas" role="button" tabindex="0" title="Ver todas as máquinas">
+              <div class="metric-icon">📁</div>
+              <div>
+                <div class="metric-value" id="metSetores">0</div>
+                <div class="metric-label">Setores</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Abas de status + busca + ações -->
+          <div class="toolbar">
+            <div class="status-tabs" id="statusTabs">
+              <button type="button" class="status-tab active" data-status="todas">
+                Todas <span class="st-count" id="cntTodas">0</span>
+              </button>
+              <button type="button" class="status-tab" data-status="online">
+                🟢 Online <span class="st-count" id="cntOnline">0</span>
+              </button>
+              <button type="button" class="status-tab" data-status="offline">
+                🔴 Offline <span class="st-count" id="cntOffline">0</span>
+              </button>
+              <button type="button" class="status-tab" data-status="unknown">
+                ⚪ Não verificado <span class="st-count" id="cntUnknown">0</span>
+              </button>
+            </div>
+
+            <div class="filters">
+              <input type="search" id="filtroBusca" placeholder="Pesquisar por nome, IP ou setor">
+            </div>
+
+            <div class="actions">
+              <button id="btnAtualizarStatus" class="btn btn-outline" title="Atualizar status">🔄 Atualizar</button>
+              <button id="btnImportar" class="btn btn-outline">📥 Importar CSV</button>
+              <button id="btnAdd" class="btn btn-primary">+ Adicionar Máquina</button>
+            </div>
+          </div>
+          <input type="file" id="inputCsv" accept=".csv" hidden>
+
+          <div class="page-body">
+            <div id="vazio" class="vazio">
+              <div class="vazio-icon">📭</div>
+              <div class="vazio-text">Nenhuma máquina encontrada</div>
+              <div class="vazio-sub">Cadastre uma nova máquina ou ajuste a busca e o filtro de status.</div>
+            </div>
+            <div class="grid" id="grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== PÁGINA: INTEGRAÇÕES ==================== -->
+        <section class="page" id="page-integracoes">
+          <div class="page-inner">
+
+            <div class="integrations-grid">
+
+              <!-- Zabbix -->
+              <div class="integration-card" id="cardZabbix">
+                <div class="integra-head">
+                  <div class="integra-icon">📊</div>
+                  <div class="integra-titulo">
+                    <h3>Zabbix</h3>
+                    <span class="integra-status" id="statusZabbix">Não configurada</span>
+                  </div>
+                </div>
+                <div class="campo">
+                  <label for="cfgZabbixUrl">URL do Zabbix <span class="obrigatorio">*</span></label>
+                  <input type="text" id="cfgZabbixUrl" placeholder="https://zabbix.empresa.com/">
+                </div>
+                <div class="campo">
+                  <label for="cfgZabbixUser">Usuário <span class="obrigatorio">*</span></label>
+                  <input type="text" id="cfgZabbixUser" placeholder="Admin">
+                </div>
+                <div class="campo">
+                  <label for="cfgZabbixPass">Senha <span class="obrigatorio">*</span></label>
+                  <input type="password" id="cfgZabbixPass" placeholder="••••••••">
+                </div>
+                <div class="integra-actions">
+                  <button type="button" id="btnTestZabbix" class="btn btn-outline">Testar conexão</button>
+                  <button type="button" id="btnListHostsZabbix" class="btn btn-outline">Listar hosts</button>
+                </div>
+                <!-- Alerta individual desta integração -->
+                <div class="integra-alert" id="alertZabbix" hidden></div>
+                <div class="integra-list" id="listaHostsZabbix" hidden></div>
+              </div>
+
+              <!-- Grafana -->
+              <div class="integration-card" id="cardGrafana">
+                <div class="integra-head">
+                  <div class="integra-icon">📈</div>
+                  <div class="integra-titulo">
+                    <h3>Grafana</h3>
+                    <span class="integra-status" id="statusGrafana">Não configurada</span>
+                  </div>
+                </div>
+                <div class="campo">
+                  <label for="cfgGrafanaUrl">URL do Grafana <span class="obrigatorio">*</span></label>
+                  <input type="text" id="cfgGrafanaUrl" placeholder="https://grafana.empresa.com/">
+                </div>
+                <div class="campo">
+                  <label for="cfgGrafanaKey">API Key <span class="obrigatorio">*</span></label>
+                  <input type="password" id="cfgGrafanaKey" placeholder="Service Account Token">
+                  <small class="dica">A API Key é criptografada antes de ser salva no disco.</small>
+                </div>
+                <div class="integra-actions">
+                  <button type="button" id="btnTestGrafana" class="btn btn-outline">Testar conexão</button>
+                  <button type="button" id="btnListDashboardsGrafana" class="btn btn-outline">Listar dashboards</button>
+                </div>
+                <!-- Alerta individual desta integração -->
+                <div class="integra-alert" id="alertGrafana" hidden></div>
+                <div class="integra-list" id="listaDashboardsGrafana" hidden></div>
+              </div>
+
+              <!-- Mapeamento de status -->
+              <div class="integration-card" id="cardMapeamento">
+                <div class="integra-head">
+                  <div class="integra-icon">🔗</div>
+                  <div class="integra-titulo">
+                    <h3>Mapeamento de status</h3>
+                    <span class="integra-status" id="statusMapeamento">Ping local</span>
+                  </div>
+                </div>
+                <p class="integra-desc">Escolha a fonte de status de cada máquina.</p>
+                <div class="integra-list" id="listaMapeamento"></div>
+                <div class="campo" style="margin-top:14px;">
+                  <label for="cfgIntervalo">Intervalo de atualização (segundos)</label>
+                  <input type="number" id="cfgIntervalo" min="10" max="360" value="30">
+                </div>
+              </div>
+
+            </div>
+
+            <div class="page-actions">
+              <span class="page-actions-info" id="msgConfigSalva"></span>
+              <button type="button" id="btnSalvarConfig" class="btn btn-primary">Salvar configurações</button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== PÁGINA: LGPD ==================== -->
+        <section class="page" id="page-lgpd">
+          <div class="page-inner">
+
+            <div class="lgpd-aviso">
+              <strong>⚠ Direitos do titular de dados (LGPD - Lei 13.709/2018)</strong>
+              <p>Você pode exportar uma cópia de todos os seus dados e consultar o log de auditoria das ações realizadas neste aplicativo.</p>
+            </div>
+
+            <div class="lgpd-acoes">
+              <button type="button" id="btnExportarDados" class="btn btn-outline">📤 Exportar meus dados (JSON)</button>
+              <button type="button" id="btnExportarAuditoria" class="btn btn-outline">📋 Exportar log de auditoria (TXT)</button>
+            </div>
+
+            <div class="campo">
+              <label>Log de auditoria (últimas ações)</label>
+              <div id="listaAuditoria" class="auditoria-lista"></div>
+            </div>
+
+            <p class="lgpd-nota">
+              Os dados permanecem armazenados apenas neste dispositivo/navegador e não são enviados a servidores externos,
+              exceto quando você configura integrações com Zabbix ou Grafana. Documentos completos (Termos de Uso,
+              Política de Privacidade e LGPD) estão na pasta <code>docs</code> do pacote.
+            </p>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ===== RODAPÉ ===== -->
+      <footer class="app-footer">
+        <div class="footer-links">
+          <a href="#" id="footerTermos">Termos de Uso</a> &amp;
+          <a href="#" id="footerPrivacidade">Política de Privacidade</a> &amp;
+          <a href="#" id="footerLgpd">LGPD</a>
+        </div>
+        <div class="footer-text">Dados armazenados localmente no seu computador &bull; v1.0.0</div>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- ===== MODAL CADASTRO / EDIÇÃO ===== -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitulo">Adicionar Máquina</h3>
+        <button class="modal-close" id="btnCloseModal">✕</button>
+      </div>
+      <form id="formMaquina">
+        <input type="hidden" id="maquinaId">
+
+        <div class="campo">
+          <label for="nome">Nome da máquina <span class="obrigatorio">*</span></label>
+          <input type="text" id="nome" maxlength="100" required placeholder="Ex: PC-01">
+          <small id="erroNome" class="erro"></small>
+        </div>
+
+        <div class="campo">
+          <label for="ip">Endereço IP <span class="obrigatorio">*</span></label>
+          <input type="text" id="ip" maxlength="45" required placeholder="Ex: 192.168.1.10">
+          <small id="erroIp" class="erro"></small>
+        </div>
+
+        <div class="campo">
+          <label for="metodo">Método de acesso remoto</label>
+          <select id="metodo">
+            <option value="anydesk">AnyDesk (identificador)</option>
+            <option value="windows">Assistência Remota do Windows (IP)</option>
+            <option value="vnc">VNC (IP)</option>
+            <option value="rdp">Área de Trabalho Remota / RDP (IP)</option>
+          </select>
+          <small class="dica">AnyDesk usa o identificador; os demais métodos usam o endereço IP da máquina.</small>
+        </div>
+
+        <div class="campo" id="campoIdentificador">
+          <label for="anydesk">Identificador de acesso remoto <span class="obrigatorio" id="obrigatorioIdentificador">*</span></label>
+          <input type="text" id="anydesk" maxlength="100" placeholder="Ex: 123 456 789">
+          <small id="erroAnydesk" class="erro"></small>
+        </div>
+
+        <div class="campo">
+          <label for="setor">Setor</label>
+          <input type="text" id="setor" maxlength="100" placeholder="Ex: TI, Financeiro, Vendas">
+        </div>
+
+        <div class="campo">
+          <label for="descricao">Descrição / Observações</label>
+          <textarea id="descricao" rows="3" maxlength="500" placeholder="Observações sobre a máquina..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelar" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar máquina</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL IMPORTAÇÃO CSV ===== -->
+  <div class="modal hidden" id="modalImportar">
+    <div class="modal-overlay" id="modalOverlayImportar"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📥 Importar Máquinas (CSV)</h3>
+        <button class="modal-close" id="btnCloseImport">✕</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">
+        Colunas aceitas: <code>nome,ip,anydesk,setor,descricao[,metodo]</code>. Linhas com campos obrigatórios vazios serão ignoradas.
+      </p>
+      <div class="campo">
+        <label>Arquivo selecionado</label>
+        <div id="nomeArquivo" style="font-family:monospace; font-size:0.85rem; color:var(--muted); background:#f1f5f9; padding:8px 12px; border-radius:6px; border:1px solid var(--border);">—</div>
+      </div>
+      <div class="campo" style="margin-top:16px;">
+        <label style="display:block; margin-bottom:8px; font-size:0.9rem; font-weight:600;">Opção</label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; cursor:pointer;">
+          <input type="radio" name="opImport" value="adicionar" checked> Adicionar à lista atual
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; cursor:pointer; margin-left:16px;">
+          <input type="radio" name="opImport" value="substituir"> Substituir toda a lista
+        </label>
+      </div>
+      <div id="resumoImport" style="font-size:0.85rem; color:var(--muted); margin-top:16px;"></div>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelarImport" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="btnConfirmarImport" class="btn btn-primary" disabled>Confirmar Importação</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE CONSENTIMENTO LGPD ===== -->
+  <div class="modal hidden" id="modalLgpd">
+    <div class="modal-overlay" id="modalOverlayLgpd"></div>
+    <div class="modal-content lgpd" style="max-width: 700px; width: 90vw;">
+      <div class="lgpd-header">
+        <div class="lgpd-icon">🔒</div>
+        <h2>Privacidade e Proteção de Dados (LGPD)</h2>
+      </div>
+      <p><strong>Responsável:</strong> Gerenciador de Máquinas (aplicação local)</p>
+      <h3>1. Quais dados coletamos?</h3>
+      <p>Este aplicativo armazena <strong>apenas localmente</strong> no seu computador as informações que você cadastrou: nome da máquina, endereço IP, identificador de acesso remoto, setor e descrição. Não há transmissão desses dados para servidores externos, exceto quando você configura integrações com Zabbix ou Grafana.</p>
+      <h3>2. Finalidade</h3>
+      <p>Os dados são usados exclusivamente para listar, agrupar por setor, verificar status (online/offline) e abrir sessões de acesso remoto nas máquinas cadastradas.</p>
+      <h3>3. Seus direitos (LGPD)</h3>
+      <p>Você pode a qualquer momento acessar, corrigir e exportar todos os seus dados através do menu <strong>LGPD / Privacidade</strong>.</p>
+      <h3>4. Acesso remoto</h3>
+      <p>O recurso de abertura de acesso remoto depende de software de terceiros instalado por você. Certifique-se de possuir <strong>autorização prévia e legítima</strong> do proprietário de cada máquina antes de acessá-la remotamente.</p>
+      <div class="campo lgpd-consent">
+        <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:0.95rem;">
+          <input type="checkbox" id="chkLgpd" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;">
+          <span>Li e concordo com a <a href="#" id="linkTermos" style="color:var(--primary); text-decoration:underline; font-weight:600;">Política de Privacidade</a> e com os <a href="#" id="linkTermosUso" style="color:var(--primary); text-decoration:underline;">Termos de Uso</a>.</span>
+        </label>
+      </div>
+      <div class="modal-actions" style="justify-content:flex-end; gap:12px; margin-top:20px;">
+        <button type="button" id="btnRecusarLgpd" class="btn btn-secondary">Não concordo e sair</button>
+        <button type="button" id="btnAceitarLgpd" class="btn btn-primary" disabled>Concordo e começo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer/renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "name": "gestor-maquinas-anydesk",
+  "productName": "Gerenciador de Máquinas",
+  "version": "1.0.0",
+  "description": "Dashboard de máquinas: listagem por setor, filtros por nome/setor, status online/offline e acesso remoto por duplo clique",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.empresa.gerenciadormaquinas",
+    "productName": "Gerenciador de Máquinas",
+    "copyright": "© 2026 Gerenciador de Máquinas",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/main/main.js",
+      "src/preload.js",
+      "src/renderer/renderer.js",
+      "src/index.html",
+      "src/styles.css",
+      "assets/icon.ico",
+      "node_modules"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Gerenciador de Máquinas"
+    }
+  }
+}

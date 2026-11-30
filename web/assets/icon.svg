@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:1" />
+    </linearGradient>
+    <drop-shadow id="shadow" dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+  </defs>
+  
+  <!-- Fundo -->
+  <rect width="512" height="512" rx="120" fill="url(#bgGrad)"/>
+  
+  <!-- Sombra -->
+  <rect width="512" height="512" rx="120" fill="url(#shadow)" opacity="0.3"/>
+  
+  <!-- Tela do computador -->
+  <rect x="64" y="128" width="384" height="256" rx="24" fill="#ffffff"/>
+  
+  <!-- Barras de informação -->
+  <rect x="128" y="200" width="256" height="32" rx="8" fill="#e2e8f0"/>
+  <rect x="128" y="256" width="256" height="32" rx="8" fill="#e2e8f0"/>
+  
+  <!-- Círculo online (verde) -->
+  <circle cx="160" cy="320" r="24" fill="#10b981"/>
+  
+  <!-- Círculo offline (vermelho) -->
+  <circle cx="352" cy="320" r="24" fill="#ef4444"/>
+  
+  <!-- Detalhes nos círculos -->
+  <circle cx="160" cy="320" r="8" fill="#ffffff" opacity="0.3"/>
+  <circle cx="352" cy="320" r="8" fill="#ffffff" opacity="0.3"/>
+</svg>
