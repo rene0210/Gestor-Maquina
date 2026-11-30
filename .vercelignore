@@ -1,0 +1,7 @@
+# Não é necessário para o deploy da versão web (pasta web/)
+node_modules
+dist
+release
+.git
+*.log
+.vercel
